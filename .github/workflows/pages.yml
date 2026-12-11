@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # 笔记仓库更新后不会自动触发这里，所以每天凌晨补一次
+  schedule:
+    - cron: "0 19 * * *"
 
 permissions:
   contents: read
