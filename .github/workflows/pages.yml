@@ -36,6 +36,10 @@ jobs:
           repository: SunJionglin/Obsidian
           path: notes-src
           fetch-depth: 0
+      - name: 套用笔记的自定义样式
+        run: |
+          mkdir -p quartz/styles
+          cp notes-src/quartz/styles/custom.scss quartz/styles/custom.scss
       - name: 构建笔记站 -> /Mine/notes/
         uses: quartz-community/action@v1
         with:
