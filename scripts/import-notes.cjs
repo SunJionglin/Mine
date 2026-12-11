@@ -11,6 +11,7 @@
  *   - frontmatter 补成 Hexo 页面要的 title/date/layout
  */
 const fs = require("node:fs")
+const { execFileSync } = require("node:child_process")
 const path = require("node:path")
 const yaml = require("js-yaml")
 
@@ -138,8 +139,32 @@ function parseFrontmatter(raw) {
   return { data, body: raw.slice(m[0].length) }
 }
 
+let isGitRepo = null
+function gitDate(file) {
+  if (isGitRepo === null) {
+    try {
+      execFileSync("git", ["-C", SRC, "rev-parse"], { stdio: "ignore" })
+      isGitRepo = true
+    } catch {
+      isGitRepo = false
+    }
+  }
+  if (!isGitRepo) return null
+  try {
+    const rel = path.relative(SRC, file)
+    const out = execFileSync("git", ["-C", SRC, "log", "-1", "--format=%cI", "--", rel], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim()
+    return out ? new Date(out) : null
+  } catch {
+    return null
+  }
+}
+
 function formatDate(value, fallbackFile) {
-  const d = value ? new Date(String(value).replace(" ", "T")) : fs.statSync(fallbackFile).mtime
+  const fromGit = !value ? gitDate(fallbackFile) : null
+  const d = value ? new Date(String(value).replace(" ", "T")) : fromGit || fs.statSync(fallbackFile).mtime
   if (Number.isNaN(d.getTime())) return new Date(fs.statSync(fallbackFile).mtime).toISOString().slice(0, 19).replace("T", " ")
   const pad = (n) => String(n).padStart(2, "0")
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
