@@ -144,8 +144,9 @@ let written = 0
 let copied = 0
 for (const file of notes) {
   const rel = toPosix(path.relative(SRC, file)).replace(/\.md$/, "")
-  const outDir = path.join(DEST, rel)
-  const outFile = path.join(outDir, "index.md")
+  // 根目录的 index.md 就是 /notes/ 首页，别放到 notes/index/index.md
+  const outDir = rel === "index" ? DEST : path.join(DEST, rel)
+  const outFile = rel === "index" ? path.join(DEST, "index.md") : path.join(outDir, "index.md")
   const raw = fs.readFileSync(file, "utf8")
   const { data, body } = parseFrontmatter(raw)
   const title = (data.title && String(data.title).trim()) || path.basename(rel)
