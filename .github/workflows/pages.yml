@@ -26,28 +26,19 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
-      - run: node run.cjs generate
 
-      # 把 Obsidian 笔记仓库拉下来，用 Quartz 构建到 public/notes/
+      # 笔记仓库拉下来，转换成 Hexo 页面塞进 source/notes/
       - name: 取笔记仓库
         uses: actions/checkout@v4
         with:
           repository: SunJionglin/Obsidian
           path: notes-src
           fetch-depth: 0
-      - name: 套用笔记的自定义样式
-        run: |
-          mkdir -p quartz/styles
-          cp notes-src/quartz/styles/custom.scss quartz/styles/custom.scss
-      - name: 构建笔记站 -> /Mine/notes/
-        uses: quartz-community/action@v1
-        with:
-          directory: notes-src
-          config: notes-src/quartz.config.yaml
-          base-url: sunjionglin.github.io/Mine/notes
-          output: public/notes
-          upload-pages-artifact: false
+
+      - run: npm ci
+      - name: 导入笔记成页面
+        run: node scripts/import-notes.cjs notes-src
+      - run: node run.cjs generate
 
       - uses: actions/upload-pages-artifact@v3
         with:
