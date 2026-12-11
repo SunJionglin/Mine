@@ -119,6 +119,13 @@ function convert(body, noteDir, outDir) {
   return body
 }
 
+// Hexo 会把 {{ }} 和 {% %} 当模板标签，逐处转义成字面量
+function escapeTags(body) {
+  return body
+    .replace(/\{%/g, "{% raw %}{%{% endraw %}")
+    .replace(/\{\{/g, "{% raw %}{{{% endraw %}")
+}
+
 function parseFrontmatter(raw) {
   const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
   if (!m) return { data: {}, body: raw }
@@ -150,7 +157,7 @@ for (const file of notes) {
   const raw = fs.readFileSync(file, "utf8")
   const { data, body } = parseFrontmatter(raw)
   const title = (data.title && String(data.title).trim()) || path.basename(rel)
-  const converted = convert(body, path.dirname(file), outDir)
+  const converted = escapeTags(convert(body, path.dirname(file), outDir))
   const before = new Set(fs.existsSync(outDir) ? fs.readdirSync(outDir) : [])
   fs.mkdirSync(outDir, { recursive: true })
   fs.writeFileSync(
@@ -169,9 +176,7 @@ for (const file of notes) {
       ).trimEnd(),
       "---",
       "",
-      "{% raw %}",
       converted,
-      "{% endraw %}",
     ].join("\n"),
   )
   const after = fs.existsSync(outDir) ? fs.readdirSync(outDir) : []
