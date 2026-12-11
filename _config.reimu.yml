@@ -18,6 +18,9 @@ menu:
   - name: friend
     url: /friend
     icon:
+  - name: 笔记
+    url: /notes
+    icon:
 
 # friend links
 friends:

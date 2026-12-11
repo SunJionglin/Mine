@@ -25,6 +25,23 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node run.cjs generate
+
+      # 把 Obsidian 笔记仓库拉下来，用 Quartz 构建到 public/notes/
+      - name: 取笔记仓库
+        uses: actions/checkout@v4
+        with:
+          repository: SunJionglin/Obsidian
+          path: notes-src
+          fetch-depth: 0
+      - name: 构建笔记站 -> /Mine/notes/
+        uses: quartz-community/action@v1
+        with:
+          directory: notes-src
+          config: notes-src/quartz.config.yaml
+          base-url: sunjionglin.github.io/Mine/notes
+          output: public/notes
+          upload-pages-artifact: false
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
